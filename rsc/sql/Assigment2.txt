@@ -1,0 +1,51 @@
+Query 1:
+SELECT * FROM students;
+
+Query 2:
+SELECT s.full_name, d.name 
+FROM students s 
+JOIN departments d ON s.department_id = d.id;
+
+Query3:
+SELECT status, COUNT(*) 
+FROM students 
+GROUP BY status;
+
+Query4:
+SELECT c.title, d.name 
+FROM courses c 
+JOIN departments d ON c.department_id = d.id;
+
+Query5:
+SELECT s.full_name, c.title, g.grade
+FROM students s
+JOIN grades g ON s.id = g.student_id
+JOIN assignments a ON g.assignment_id = a.id
+JOIN course_offerings co ON a.offering_id = co.id
+JOIN courses c ON co.course_id = c.id
+LIMIT 10;
+
+Query6:
+SELECT a.offering_id, ROUND(AVG(g.grade), 2) as average_grade
+FROM grades g
+JOIN assignments a ON g.assignment_id = a.id
+GROUP BY a.offering_id
+ORDER BY a.offering_id;
+
+Query7:
+SELECT s.id, s.full_name
+FROM students s
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM grades g 
+    WHERE g.student_id = s.id
+);
+
+Query8:
+SELECT c.title, COUNT(DISTINCT e.student_id) as total_students
+FROM courses c
+JOIN course_offerings co ON c.id = co.course_id
+JOIN enrollments e ON co.id = e.offering_id
+GROUP BY c.id, c.title
+HAVING COUNT(DISTINCT e.student_id) > 2;
+
