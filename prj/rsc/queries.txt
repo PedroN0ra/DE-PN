@@ -1,0 +1,254 @@
+===========================================
+MONGODB PRACTICE - QUERIES AND RESULTS
+===========================================
+DATA: 2026-04-21
+CONTAINER: lab-mongo
+DATABASE: university_mongo
+
+===========================================
+1. LISTAR TODOS OS ESTUDANTES
+===========================================
+
+Query:
+db.students.find()
+
+Resultados:
+[
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba89'),
+    student_number: 'S2024001',
+    full_name: 'Alice Johnson',
+    status: 'active',
+    department: { name: 'Computer Science' },
+    enrolled_courses: [
+      { code: 'CS101', title: 'Programming Fundamentals' },
+      { code: 'CS102', title: 'Database Systems' }
+    ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8a'),
+    student_number: 'S2024002',
+    full_name: 'Bob Smith',
+    status: 'active',
+    department: { name: 'Computer Science' },
+    enrolled_courses: [
+      { code: 'CS101', title: 'Programming Fundamentals' },
+      { code: 'CS201', title: 'Data Structures' }
+    ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8b'),
+    student_number: 'S2024003',
+    full_name: 'Carol Davis',
+    status: 'active',
+    department: { name: 'Data Science' },
+    enrolled_courses: [
+      { code: 'DS101', title: 'Introduction to Data Science' },
+      { code: 'CS102', title: 'Database Systems' }
+    ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8c'),
+    student_number: 'S2024004',
+    full_name: 'David Wilson',
+    status: 'inactive',
+    department: { name: 'Mathematics' },
+    enrolled_courses: []
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8d'),
+    student_number: 'S2024005',
+    full_name: 'Eva Brown',
+    status: 'suspended',
+    department: { name: 'Data Science' },
+    enrolled_courses: [ { code: 'DS101', title: 'Introduction to Data Science' } ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8e'),
+    student_number: 'S2024006',
+    full_name: 'Frank Miller',
+    status: 'active',
+    department: { name: 'Computer Science' },
+    enrolled_courses: [
+      { code: 'CS102', title: 'Database Systems' },
+      { code: 'CS201', title: 'Data Structures' }
+    ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba8f'),
+    student_number: 'S2024007',
+    full_name: 'Grace Lee',
+    status: 'active',
+    department: { name: 'Data Science' },
+    enrolled_courses: [
+      { code: 'DS101', title: 'Introduction to Data Science' },
+      { code: 'DS201', title: 'Machine Learning' }
+    ]
+  },
+  {
+    _id: ObjectId('69e78d88d92a35cbb344ba90'),
+    student_number: 'S2024008',
+    full_name: 'Henry Taylor',
+    status: 'inactive',
+    department: { name: 'Mathematics' },
+    enrolled_courses: []
+  }
+]
+
+Total: 8 estudantes
+
+===========================================
+2. MOSTRAR ESTUDANTES E SEUS DEPARTAMENTOS
+===========================================
+
+Query:
+db.students.find({}, {_id: 0, full_name: 1, department: 1})
+
+Resultados:
+[
+  { full_name: 'Alice Johnson', department: { name: 'Computer Science' } },
+  { full_name: 'Bob Smith', department: { name: 'Computer Science' } },
+  { full_name: 'Carol Davis', department: { name: 'Data Science' } },
+  { full_name: 'David Wilson', department: { name: 'Mathematics' } },
+  { full_name: 'Eva Brown', department: { name: 'Data Science' } },
+  { full_name: 'Frank Miller', department: { name: 'Computer Science' } },
+  { full_name: 'Grace Lee', department: { name: 'Data Science' } },
+  { full_name: 'Henry Taylor', department: { name: 'Mathematics' } }
+]
+
+===========================================
+3. CONTAR ESTUDANTES POR STATUS
+===========================================
+
+Query:
+db.students.aggregate([
+    { $group: { _id: "$status", total_students: { $sum: 1 } } }
+])
+
+Resultados:
+[
+  { _id: 'suspended', total_students: 1 },
+  { _id: 'active', total_students: 5 },
+  { _id: 'inactive', total_students: 2 }
+]
+
+Resumo:
+- active: 5 estudantes
+- inactive: 2 estudantes
+- suspended: 1 estudante
+
+===========================================
+4. MOSTRAR ESTUDANTES INSCRITOS EM CS101
+===========================================
+
+Query:
+db.students.find(
+    {"enrolled_courses.code": "CS101"},
+    {_id: 0, full_name: 1, enrolled_courses: 1}
+)
+
+Resultados:
+[
+  {
+    full_name: 'Alice Johnson',
+    enrolled_courses: [
+      { code: 'CS101', title: 'Programming Fundamentals' },
+      { code: 'CS102', title: 'Database Systems' }
+    ]
+  },
+  {
+    full_name: 'Bob Smith',
+    enrolled_courses: [
+      { code: 'CS101', title: 'Programming Fundamentals' },
+      { code: 'CS201', title: 'Data Structures' }
+    ]
+  }
+]
+
+===========================================
+5. MOSTRAR CADA ESTUDANTE COM CÓDIGO E TÍTULO DO CURSO
+===========================================
+
+Query:
+db.students.aggregate([
+    { $unwind: "$enrolled_courses" },
+    {
+        $project: {
+            _id: 0,
+            full_name: 1,
+            course_code: "$enrolled_courses.code",
+            course_title: "$enrolled_courses.title"
+        }
+    }
+])
+
+Resultados:
+[
+  { full_name: 'Alice Johnson', course_code: 'CS101', course_title: 'Programming Fundamentals' },
+  { full_name: 'Alice Johnson', course_code: 'CS102', course_title: 'Database Systems' },
+  { full_name: 'Bob Smith', course_code: 'CS101', course_title: 'Programming Fundamentals' },
+  { full_name: 'Bob Smith', course_code: 'CS201', course_title: 'Data Structures' },
+  { full_name: 'Carol Davis', course_code: 'DS101', course_title: 'Introduction to Data Science' },
+  { full_name: 'Carol Davis', course_code: 'CS102', course_title: 'Database Systems' },
+  { full_name: 'Eva Brown', course_code: 'DS101', course_title: 'Introduction to Data Science' },
+  { full_name: 'Frank Miller', course_code: 'CS102', course_title: 'Database Systems' },
+  { full_name: 'Frank Miller', course_code: 'CS201', course_title: 'Data Structures' },
+  { full_name: 'Grace Lee', course_code: 'DS101', course_title: 'Introduction to Data Science' },
+  { full_name: 'Grace Lee', course_code: 'DS201', course_title: 'Machine Learning' }
+]
+
+Total: 11 matrículas (depois do unwind)
+
+===========================================
+6. ESTUDANTES SEM CURSOS INSCRITOS
+===========================================
+
+Query:
+db.students.find(
+    { enrolled_courses: { $size: 0 } },
+    { _id: 0, full_name: 1, status: 1 }
+)
+
+Resultados:
+[
+  { full_name: 'David Wilson', status: 'inactive' },
+  { full_name: 'Henry Taylor', status: 'inactive' }
+]
+
+===========================================
+7. ESTUDANTES DE DATA SCIENCE
+===========================================
+
+Query:
+db.students.find(
+    { "department.name": "Data Science" },
+    { _id: 0, full_name: 1, department: 1, status: 1 }
+)
+
+Resultados:
+[
+  { full_name: 'Carol Davis', status: 'active', department: { name: 'Data Science' } },
+  { full_name: 'Eva Brown', status: 'suspended', department: { name: 'Data Science' } },
+  { full_name: 'Grace Lee', status: 'active', department: { name: 'Data Science' } }
+]
+
+===========================================
+8. ESTUDANTES COM STATUS INACTIVE OU SUSPENDED
+===========================================
+
+Query:
+db.students.find(
+    { status: { $in: ["inactive", "suspended"] } },
+    { _id: 0, full_name: 1, status: 1, department: 1 }
+)
+
+Resultados:
+[
+  { full_name: 'David Wilson', status: 'inactive', department: { name: 'Mathematics' } },
+  { full_name: 'Eva Brown', status: 'suspended', department: { name: 'Data Science' } },
+  { full_name: 'Henry Taylor', status: 'inactive', department: { name: 'Mathematics' } }
+]
+
+===========================================
+FIM DO RELATÓRIO
+===========================================
